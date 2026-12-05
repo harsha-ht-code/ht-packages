@@ -17,6 +17,44 @@ ht-packages/
 └── readme.md                   # Main documentation
 ```
 
+## 🚀 Release an update (one package)
+
+The usual case: one package changed. Run everything from the repo root.
+
+```bash
+# 1. Bump only that package (no git tag; the commit carries it)
+npm version patch -w packages/<name> --no-git-tag-version
+
+# 2. Note the change in packages/<name>/CHANGELOG.md, then commit and push
+git commit -am "chore(<name>): <version>"
+git push
+
+# 3. Publish
+npm publish -w packages/<name> --access public
+```
+
+4. **Approve it on npmjs.com.** Sign in, open the package page (links below) and approve the
+   waiting release with 2FA. Until then the registry keeps the old version (see
+   [Staged Publishing](#staged-publishing-approve-on-npmjscom)).
+5. **Check it is live.** Allow about a minute after approving:
+   ```bash
+   npm view @holithemes/<name> version --prefer-online
+   ```
+   `--prefer-online` skips npm's local cache. Without it, `npm view` can show the old version
+   for a few minutes.
+6. **Update each repo that uses it:** run `npm update @holithemes/<name>` there (more in
+   "Updating the Repos That Use a Package" below), then commit its `package-lock.json`.
+
+### Where to check
+
+| What | Where |
+|---|---|
+| Package page, versions, waiting approvals | `https://www.npmjs.com/package/@holithemes/<name>`, e.g. [version-diff](https://www.npmjs.com/package/@holithemes/version-diff) |
+| All our packages | [npmjs.com/org/holithemes](https://www.npmjs.com/org/holithemes) |
+| What the registry really serves | `npm view @holithemes/<name> versions dist-tags --prefer-online` |
+| Files inside the published tarball | `https://www.npmjs.com/package/@holithemes/<name>?activeTab=code` |
+| Source and history | [github.com/holithemes/ht-packages](https://github.com/holithemes/ht-packages) |
+
 ## 📦 Publishing Packages
 
 ## 📝 Publishing Notes

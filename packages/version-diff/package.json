@@ -10,7 +10,8 @@
     "bin",
     "src",
     "report",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=18"

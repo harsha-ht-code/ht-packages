@@ -15,6 +15,18 @@ PHP CodeSniffer configuration for WordPress projects.
 ### [@holithemes/version-diff](./packages/version-diff)
 Review what changed between two releases, production files only: text listing, GitHub-compare-style HTML report, or a local server that switches branches live. Configured per repo in `package.json`.
 
+## Links
+
+| Package | npm | Source | Used by |
+|---|---|---|---|
+| `@holithemes/eslint-config` | [npmjs.com](https://www.npmjs.com/package/@holithemes/eslint-config) | [packages/eslint-config](./packages/eslint-config) | |
+| `@holithemes/phpcs-config` | [npmjs.com](https://www.npmjs.com/package/@holithemes/phpcs-config) | [packages/phpcs-config](./packages/phpcs-config) | |
+| `@holithemes/version-diff` | [npmjs.com](https://www.npmjs.com/package/@holithemes/version-diff) | [packages/version-diff](./packages/version-diff) | Click to Chat, Click to Chat PRO |
+
+- All `@holithemes` packages on npm: [npmjs.com/org/holithemes](https://www.npmjs.com/org/holithemes)
+- Repository: [github.com/holithemes/ht-packages](https://github.com/holithemes/ht-packages)
+- Published version from the terminal: `npm view @holithemes/<name> version --prefer-online`
+
 
 ## Installation
 
@@ -61,7 +73,7 @@ export default eslintConfig;
 
 ## Adding a package
 
-A tool moves here when a second repo needs it, instead of being copied between repos. Developing, publishing and releasing updates: [dev/README.md](./dev/README.md).
+A tool moves here when a second repo needs it, instead of being copied between repos. Developing, publishing and releasing updates: [dev/README.md](./dev/README.md) (start with **Release an update**).
 
 ### 📞 **Contact Us**
 - 🌐 **Website**: [holithemes.com](https://holithemes.com)

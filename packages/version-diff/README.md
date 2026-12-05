@@ -8,6 +8,8 @@ Review what changed between two releases, **production files only**: the files t
 
 No dependencies, just Node 18+ and git.
 
+[npm](https://www.npmjs.com/package/@holithemes/version-diff) · [Source](https://github.com/holithemes/ht-packages/tree/main/packages/version-diff) · [Changelog](./CHANGELOG.md)
+
 ## Install
 
 ```bash
