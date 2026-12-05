@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 — 2026-12-05
+
+- Report: **Show the whole file** button on each modified file (or press `e`): every line,
+  before and after, with the changes marked, like GitHub's "Expand all". The file report
+  carries whole files when they fit in 4 MB; the server fetches one per click (`/api/full`).
+
 ## 0.1.1 — 2026-12-05
 
 - Report: going home (title, Top button, `t`) also scrolls the file tree back to its top,

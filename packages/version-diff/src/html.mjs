@@ -25,6 +25,10 @@ const DIFF_OPTS = '--no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/';
 
 // Above this, a file report leaves out each commit's own diff (the server fetches them instead)
 const COMMIT_EMBED_LIMIT = 3 * 1024 * 1024;
+// Same for whole files ("Show the whole file"): the server fetches them per click
+const FULL_EMBED_LIMIT = 4 * 1024 * 1024;
+// Context lines that cover a whole file: one hunk from the first line to the last
+const WHOLE_FILE = '-U100000';
 
 function runGit(command) {
 	try {
@@ -52,6 +56,16 @@ function untrackedDiff(file) {
 	} catch (e) {
 		return e.stdout ? e.stdout.toString() : '';
 	}
+}
+
+/**
+ * The git diff range for a comparison, as one string for runGit. With uncommitted
+ * edits included, the diff runs from the fork point (or base, direct) to the working
+ * folder; otherwise base...head (since fork) or base..head (direct).
+ */
+function diffRange(base, head, direct, worktree) {
+	const forkPoint = direct ? base : (runGit(`git merge-base '${base}' HEAD`) || '').trim();
+	return worktree && forkPoint ? `'${forkPoint}'` : `'${base}'${direct ? '..' : '...'}'${head}'`;
 }
 
 function escapeHtml(str) {
@@ -180,6 +194,47 @@ function embedCommitDiffs(base, head, commits) {
 	return true;
 }
 
+/** Files whose whole text adds something to the diff: changed both sides (added / deleted files already show every line). */
+const hasTwoSides = (f) => (f.rawStatus[0] === 'M' || f.rawStatus[0] === 'R') && f.hunks.length > 0;
+
+/**
+ * Attach each modified file's whole-file diff as f.full, in one git call.
+ * Returns false (and attaches nothing) when it would add more than FULL_EMBED_LIMIT.
+ */
+function embedWholeFiles(range, files) {
+	const wanted = files.filter(hasTwoSides);
+	if (!wanted.length) return false;
+	const paths = wanted.flatMap((f) => (f.oldFile ? [f.oldFile, f.file] : [f.file]));
+	const out = runGit(`git diff ${DIFF_OPTS} ${WHOLE_FILE} ${range} -- ${paths.map((p) => `'${p.replace(/'/g, "'\\''")}'`).join(' ')}`);
+	if (!out || out.length > FULL_EMBED_LIMIT) return false;
+	const byPath = new Map(parseGitDiff(out, new Map()).map((f) => [f.file, f]));
+	wanted.forEach((f) => { const w = byPath.get(f.file); if (w) f.full = w.hunks; });
+	return true;
+}
+
+/**
+ * One file's whole-file diff, for the server's /api/full: the same comparison as the
+ * report, with every line as context. Null when git can't show it.
+ * @param {{base:string, head:string, direct:boolean, worktree:boolean, path:string, oldPath?:string}} q
+ */
+export function wholeFileHunks(q) {
+	// Same rule as the report: the working folder counts only when head is checked out
+	// (untracked files are new files, which never ask: their diff is already whole)
+	const local = q.worktree && (q.head === currentBranch() || q.head === 'HEAD') ? uncommittedFiles() : null;
+	const worktree = Boolean(local && local.tracked.length + local.untracked.length);
+	const forkPoint = q.direct ? q.base : (runGit(`git merge-base '${q.base}' HEAD`) || '').trim();
+	const range = worktree && forkPoint ? [forkPoint] : [`${q.base}${q.direct ? '..' : '...'}${q.head}`];
+	const paths = q.oldPath && q.oldPath !== q.path ? [q.oldPath, q.path] : [q.path];
+	let out;
+	try {
+		out = execFileSync('git', ['diff', ...DIFF_OPTS.split(' '), '-M', WHOLE_FILE, ...range, '--', ...paths], { cwd: ROOT_DIR, maxBuffer: 64 * 1024 * 1024, stdio: ['pipe', 'pipe', 'ignore'] }).toString();
+	} catch (e) {
+		return null;
+	}
+	const f = parseGitDiff(out, new Map()).find((x) => x.file === q.path);
+	return f ? f.hunks.map(toClientHunk) : null;
+}
+
 /** One commit's own production diff, for the server's /api/commit. */
 export function commitFiles(sha) {
 	const out = runGit(`git show ${DIFF_OPTS} --format= -p '${sha}' -- ${PATHSPEC}`);
@@ -212,6 +267,8 @@ function getCommits(base, head, pathspecStr, files) {
 		});
 }
 
+const toClientHunk = (h) => ({ hd: h.header, l: h.lines.join('\n') });
+
 /** Compact per-file shape the page renders from (see report.js). */
 function toClientFile(f) {
 	return {
@@ -223,7 +280,11 @@ function toClientFile(f) {
 		d: f.deletions,
 		b: f.binary ? 1 : 0,
 		sb: f.sameInBase ? 1 : 0,
-		h: f.hunks.map((h) => ({ hd: h.header, l: h.lines.join('\n') })),
+		h: f.hunks.map(toClientHunk),
+		// Whole file, before and after, when embedded (file reports); the server sends it on request
+		...(f.full ? { fh: f.full.map(toClientHunk) } : {}),
+		// Has a before and an after worth showing whole
+		w: hasTwoSides(f) ? 1 : 0,
 		// Fingerprint of this diff: a Viewed mark stores it, so a later change re-opens the file
 		v: createHash('sha1').update(`${f.rawStatus}\0${f.hunks.map((h) => h.header + '\n' + h.lines.join('\n')).join('\0')}`).digest('hex').slice(0, 12)
 	};
@@ -245,8 +306,7 @@ export function generateDiffReport(baseRef, headRef, options = {}) {
 	const local = head === currentBranch() || head === 'HEAD' ? uncommittedFiles() : { tracked: [], untracked: [] };
 	const pending = local.tracked.length + local.untracked.length;
 	const worktree = pending > 0 && options.worktree !== false;
-	const forkPoint = direct ? base : (runGit(`git merge-base '${base}' HEAD`) || '').trim();
-	const range = worktree && forkPoint ? `'${forkPoint}'` : `'${base}'${direct ? '..' : '...'}'${head}'`;
+	const range = diffRange(base, head, direct, worktree);
 
 	let rawDiff = runGit(`git diff ${DIFF_OPTS} ${range} -- ${pathspecStr}`) || '';
 	if (worktree) rawDiff += local.untracked.map(untrackedDiff).join('');
@@ -271,6 +331,8 @@ export function generateDiffReport(baseRef, headRef, options = {}) {
 		if (worktree) local.untracked.forEach((f) => nowDiffers.add(f));
 		files.forEach((f) => { f.sameInBase = !nowDiffers.has(f.file); });
 	}
+	// Whole files (before and after) for "Show the whole file"; skipped when served (fetched per click)
+	const fullEmbedded = options.embedFull === false ? false : embedWholeFiles(range, files);
 	const commits = getCommits(base, head, pathspecStr, files);
 	// Each commit's own diff, for the commit view; skipped when served (fetched per click)
 	const embedded = options.embedCommits === false ? false : embedCommitDiffs(base, head, commits);
@@ -289,6 +351,7 @@ export function generateDiffReport(baseRef, headRef, options = {}) {
 		files: files.map(toClientFile),
 		commits,
 		commitDiffs: embedded ? 'embedded' : 'none',
+		fullDiffs: fullEmbedded ? 'embedded' : 'none',
 		uncommitted: worktree ? [...local.tracked, ...local.untracked] : [],
 		refs: refData(refs)
 	};
@@ -399,6 +462,7 @@ ${readAsset('report.css', '</style')}
               <dt><kbd>v</kbd></dt><dd>Mark file viewed</dd>
               <dt><kbd>x</kbd></dt><dd>Collapse / expand file</dd>
               <dt><kbd>s</kbd></dt><dd>Split / unified view</dd>
+              <dt><kbd>e</kbd></dt><dd>Whole file / changes only</dd>
               <dt><kbd>t</kbd></dt><dd>Back to top</dd>
               <dt><kbd>/</kbd></dt><dd>Filter files</dd>
               <dt><kbd>c</kbd></dt><dd>Compare other branches</dd>

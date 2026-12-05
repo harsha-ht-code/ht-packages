@@ -10,7 +10,7 @@
  */
 
 import http from 'http';
-import { generateDiffReport, commitFiles } from './html.mjs';
+import { generateDiffReport, commitFiles, wholeFileHunks } from './html.mjs';
 import { resolveRef, currentBranch } from './git-refs.mjs';
 
 // What a branch / tag / sha looks like; refs reach a shell command in the generator
@@ -49,6 +49,18 @@ export function startServer(defaults, port = 4790) {
 			const files = /^[0-9a-f]{7,40}$/i.test(sha) ? commitFiles(sha) : null;
 			return files ? send(200, JSON.stringify({ files }), 'application/json') : send(404, '{"error":"unknown commit"}', 'application/json');
 		}
+		if (url.pathname === '/api/full') {
+			// One file whole, before and after, for "Show the whole file"
+			const q = url.searchParams;
+			const refs = ['base', 'head'].map((r) => { const v = q.get(r) || ''; return SAFE_REF.test(v) ? resolveRef(v) : null; });
+			const path = q.get('path') || '';
+			const oldPath = q.get('old') || '';
+			const okPath = (p) => p && !p.startsWith('-') && !p.includes('\0');
+			const hunks = refs[0] && refs[1] && okPath(path) && (!oldPath || okPath(oldPath))
+				? wholeFileHunks({ base: refs[0].ref, head: refs[1].ref, direct: q.get('direct') === '1', worktree: q.get('wt') === '1', path, oldPath })
+				: null;
+			return hunks ? send(200, JSON.stringify({ hunks }), 'application/json') : send(404, '{"error":"no such file in this comparison"}', 'application/json');
+		}
 		if (url.pathname !== '/') return send(404, errorPage('No such page.'));
 
 		const q = url.searchParams;
@@ -72,7 +84,7 @@ export function startServer(defaults, port = 4790) {
 			const worktree = q.get('wt') !== '0';
 			const toggle = new URLSearchParams({ base: want.base, head: want.head, direct: want.direct ? '1' : '0' });
 			if (worktree) toggle.set('wt', '0');
-			const out = generateDiffReport(refs.base, refs.head, { direct: want.direct, write: false, embedCommits: false, worktree, worktreeToggle: `/?${toggle}` });
+			const out = generateDiffReport(refs.base, refs.head, { direct: want.direct, write: false, embedCommits: false, embedFull: false, worktree, worktreeToggle: `/?${toggle}` });
 			console.log(`  ${refs.base}${want.direct ? '..' : '...'}${refs.head}: ${out.totalFiles} files (+${out.totalAdd} / -${out.totalDel}) in ${Date.now() - started} ms`);
 			send(200, out.html);
 		} catch (e) {

@@ -3,7 +3,7 @@
 Review what changed between two releases, **production files only**: the files that ship to users, without tests, dev scripts and build output.
 
 - **Text:** the changed production files, in the terminal or as Markdown.
-- **Report:** a GitHub-compare-style page with a file tree, commits, split / unified diffs, and "Viewed" marks that are saved in the browser.
+- **Report:** a GitHub-compare-style page with a file tree, commits, split / unified diffs, a whole-file view (before and after, every line), and "Viewed" marks that are saved in the browser.
 - **Server:** the same page served from `127.0.0.1`. Its branch picker switches pairs on the spot, and a reload picks up new commits and uncommitted edits.
 
 No dependencies, just Node 18+ and git.

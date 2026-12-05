@@ -784,6 +784,11 @@ a.uncommitted-tag:hover { background: var(--hover); }
 }
 .collapsed .diff-header { border-bottom-color: transparent; }
 
+/* Whole file / changes only (toggleWhole() in report.js) */
+.whole-btn[aria-pressed="true"] { color: var(--blue-text); background: var(--blue-soft); }
+.whole-btn:disabled { opacity: 0.5; cursor: progress; }
+.whole-note { border-bottom: 1px solid var(--border); }
+
 .collapse-btn { color: var(--text-muted); }
 .collapse-btn .icon { transition: transform 0.12s ease; }
 .collapsed .collapse-btn .icon { transform: rotate(-90deg); }

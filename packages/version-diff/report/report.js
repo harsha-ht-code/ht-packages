@@ -35,7 +35,9 @@
 		chevron: '<svg class="icon" viewBox="0 0 16 16"><path d="M12.78 5.22a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L3.22 6.28a.75.75 0 0 1 1.06-1.06L8 8.94l3.72-3.72a.75.75 0 0 1 1.06 0Z"/></svg>',
 		folder: '<svg class="icon folder-icon" viewBox="0 0 16 16"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.22.78 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"/></svg>',
 		copy: '<svg class="icon" viewBox="0 0 16 16"><path d="M0 6.75C0 5.78.78 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .14.11.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"/><path d="M5 1.75C5 .78 5.78 0 6.75 0h7.5C15.22 0 16 .78 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .14.11.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"/></svg>',
-		check: '<svg class="icon" viewBox="0 0 16 16"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.75.75 0 0 1 1.06-1.06L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg>'
+		check: '<svg class="icon" viewBox="0 0 16 16"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.75.75 0 0 1 1.06-1.06L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg>',
+		unfold: '<svg class="icon" viewBox="0 0 16 16"><path d="m8.177.677 2.896 2.896a.25.25 0 0 1-.177.427H8.75v1.25a.75.75 0 0 1-1.5 0V4H5.104a.25.25 0 0 1-.177-.427L7.823.677a.25.25 0 0 1 .354 0ZM7.25 10.75a.75.75 0 0 1 1.5 0V12h2.146a.25.25 0 0 1 .177.427l-2.896 2.896a.25.25 0 0 1-.354 0l-2.896-2.896A.25.25 0 0 1 5.104 12H7.25v-1.25Zm-5-2a.75.75 0 0 0 0-1.5h-.5a.75.75 0 0 0 0 1.5h.5ZM6 8a.75.75 0 0 1-.75.75h-.5a.75.75 0 0 1 0-1.5h.5A.75.75 0 0 1 6 8Zm2.25.75a.75.75 0 0 0 0-1.5h-.5a.75.75 0 0 0 0 1.5h.5ZM12 8a.75.75 0 0 1-.75.75h-.5a.75.75 0 0 1 0-1.5h.5A.75.75 0 0 1 12 8Zm2.25.75a.75.75 0 0 0 0-1.5h-.5a.75.75 0 0 0 0 1.5h.5Z"/></svg>',
+		fold: '<svg class="icon" viewBox="0 0 16 16"><path d="M10.896 2H8.75V.75a.75.75 0 0 0-1.5 0V2H5.104a.25.25 0 0 0-.177.427l2.896 2.896a.25.25 0 0 0 .354 0l2.896-2.896A.25.25 0 0 0 10.896 2ZM8.75 15.25a.75.75 0 0 1-1.5 0V14H5.104a.25.25 0 0 1-.177-.427l2.896-2.896a.25.25 0 0 1 .354 0l2.896 2.896a.25.25 0 0 1-.177.427H8.75v1.25Zm-6.5-6.5a.75.75 0 0 0 0-1.5h-.5a.75.75 0 0 0 0 1.5h.5ZM6 8a.75.75 0 0 1-.75.75h-.5a.75.75 0 0 1 0-1.5h.5A.75.75 0 0 1 6 8Zm2.25.75a.75.75 0 0 0 0-1.5h-.5a.75.75 0 0 0 0 1.5h.5ZM12 8a.75.75 0 0 1-.75.75h-.5a.75.75 0 0 1 0-1.5h.5A.75.75 0 0 1 12 8Zm2.25.75a.75.75 0 0 0 0-1.5h-.5a.75.75 0 0 0 0 1.5h.5Z"/></svg>'
 	};
 
 	// Above this many changed lines a diff waits behind "Load diff" (deleted files always do)
@@ -50,6 +52,7 @@
 		anchor: -1, // last clicked commit, for Shift-click ranges
 		active: -1,
 		loaded: new Set(), // deferred diffs the user chose to load
+		whole: new Set(), // files shown whole (every line, before and after) instead of changes only
 		rendered: new Set() // cards whose table is built for the current view
 	};
 
@@ -224,7 +227,8 @@
 		}
 
 		for (const h of f.h) {
-			body += `<tr class="hunk-row"><td colspan="${cols}">${esc(h.hd)}</td></tr>`;
+			// A whole file is one hunk from line 1: its "@@ … @@" row says nothing
+			if (!(f.whole && f.h.length === 1)) body += `<tr class="hunk-row"><td colspan="${cols}">${esc(h.hd)}</td></tr>`;
 			const rows = rowsOf(h, f.lang);
 			if (single) body += rows.map((r) => rowSingle(r, single)).join('');
 			else if (state.view === 'unified') body += rowsUnified(rows);
@@ -236,7 +240,7 @@
 
 	function isDeferred(i) {
 		const f = FILES[i];
-		if (state.loaded.has(i) || !f.h.length) return false;
+		if (state.loaded.has(i) || state.whole.has(i) || !f.h.length) return false;
 		return f.s[0] === 'D' || f.a + f.d > LARGE_DIFF;
 	}
 
@@ -254,10 +258,62 @@
 				: `Large diff: ${num(f.a + f.d)} changed lines.`;
 			el.innerHTML = `<div class="diff-placeholder">${what} <button type="button" class="btn-link" data-load="${i}">Load diff</button>` +
 				`<span class="why">Hidden until asked for, to keep the page fast.</span></div>`;
+		} else if (state.whole.has(i) && f.fh) {
+			// Same file record, whole-file hunks: language and labels stay the same
+			el.innerHTML = renderTable({ ...f, h: f.fh, whole: true });
 		} else {
 			el.innerHTML = renderTable(f);
 		}
 		state.rendered.add(i);
+	}
+
+	/* "Show the whole file": every line, before and after, with the changes marked
+	   (GitHub's "Expand all"). Embedded in a file report when small enough; the
+	   server sends one file per click. */
+	const WHOLE = DATA.fullDiffs === 'embedded' ? 'embedded' : LIVE ? 'live' : 'none';
+	const wholeTitle = (on) => (on ? 'Show changes only (e)' : 'Show the whole file, before and after (e)');
+	function wholeNote(i, html) {
+		const body = $(`body-${i}`);
+		const old = body.querySelector('.whole-note');
+		if (old) old.remove();
+		body.insertAdjacentHTML('afterbegin', `<div class="diff-note whole-note">${html}</div>`);
+	}
+
+	async function toggleWhole(i) {
+		const f = FILES[i];
+		const btn = cards[i].querySelector('.whole-btn');
+		if (!f.w || !btn) return;
+		const on = !state.whole.has(i);
+		cards[i].classList.remove('collapsed');
+		if (on && !f.fh) {
+			if (WHOLE !== 'live') {
+				wholeNote(i, 'This report is too large to carry whole files. Run <code>npx version-diff --serve</code> to see them.');
+				return;
+			}
+			btn.disabled = true;
+			try {
+				const q = new URLSearchParams({ base: DATA.base, head: DATA.head, path: f.p });
+				if (f.o && f.o !== f.p) q.set('old', f.o);
+				if (DATA.direct) q.set('direct', '1');
+				if (DATA.uncommitted && DATA.uncommitted.length) q.set('wt', '1');
+				const res = await fetch(`/api/full?${q}`);
+				if (!res.ok) throw new Error('git could not show it');
+				f.fh = (await res.json()).hunks;
+			} catch (err) {
+				wholeNote(i, `Could not load the whole file: ${esc(err.message)}. Is <code>version-diff --serve</code> still running?`);
+				return;
+			} finally {
+				btn.disabled = false;
+			}
+		}
+		on ? state.whole.add(i) : state.whole.delete(i);
+		btn.setAttribute('aria-pressed', String(on));
+		btn.title = wholeTitle(on);
+		btn.innerHTML = on ? ICON.fold : ICON.unfold;
+		renderBody(i);
+		// Toggled from the sticky header deep in a long file: back to the file's first line
+		if (cards[i].getBoundingClientRect().top < viewer.getBoundingClientRect().top) cards[i].scrollIntoView({ block: 'start' });
+		syncCollapseLabel();
 	}
 
 	// Build tables only as cards approach the viewport
@@ -298,6 +354,7 @@
 			`<span class="diff-title" title="${esc(f.p)}">${title}</span>` +
 			`<button type="button" class="btn-icon copy-path" data-copy="${esc(f.p)}" title="Copy file path">${ICON.copy}</button>` +
 			'<span class="spacer"></span>' +
+			(f.w ? `<button type="button" class="btn-icon whole-btn" data-whole="${i}" aria-pressed="false" title="${wholeTitle(false)}">${ICON.unfold}</button>` : '') +
 			`<span class="file-delta">${delta(f)}</span>${diffstat(f)}` +
 			'<span class="stale-label" title="You marked this file Viewed, and its diff has changed since">Changed since last view</span>' +
 			(f.sb ? `<span class="same-label" title="${esc(sameTitle)}">Same in ${esc(DATA.base)} now</span>` : '') +
@@ -673,6 +730,8 @@
 			renderBody(i);
 			return;
 		}
+		const whole = e.target.closest('[data-whole]');
+		if (whole) { toggleWhole(Number(whole.dataset.whole)); return; }
 		const copy = e.target.closest('[data-copy]');
 		if (copy) {
 			navigator.clipboard.writeText(copy.dataset.copy).then(() => {
@@ -984,6 +1043,7 @@
 		else if (k === 'x' && commitViewOn()) { const c = cvCards()[cvTop()]; if (c) { c.classList.toggle('collapsed'); syncCollapseLabel(); } }
 		else if (k === 'x' && state.active > -1) { cards[state.active].classList.toggle('collapsed'); syncCollapseLabel(); }
 		else if (k === 's') setView(state.view === 'split' ? 'unified' : 'split');
+		else if (k === 'e' && state.active > -1 && !commitViewOn()) toggleWhole(state.active);
 		else if (k === 't') toTop();
 		else if (k === 'c') { e.preventDefault(); comparePicker.openSearch(); }
 		else if (k === 'Escape') {
