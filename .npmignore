@@ -1,8 +1,15 @@
+# Only for the root package (@holithemes/ht-packages); each package under
+# packages/ ships what its own "files" list names.
 dev/
 vendor/
 node_modules/
 *.log
+*.tgz
 .git/
 .gitignore
+.DS_Store
+._*
+.idea/
+.vscode/
 composer.lock
 package-lock.json

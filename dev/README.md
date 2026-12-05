@@ -2,7 +2,7 @@
 
 > **Built by HoliThemes** - Professional WordPress development tools for enterprise-grade projects
 
-Complete guide for developing, testing, and publishing HoliThemes linting packages.
+Complete guide for developing, testing, and publishing the HoliThemes packages.
 
 ## 📁 Project Structure
 
@@ -11,10 +11,10 @@ ht-packages/
 ├── packages/
 │   ├── eslint-config/          # @holithemes/eslint-config
 │   ├── phpcs-config/           # @holithemes/phpcs-config
-│   ├── ht-packages/            # @holithemes/ht-packages (main)
-│   └── shared-utils/           # @holithemes/shared-utils
-├── package.json                # Monorepo workspace config
-└── README.md                   # Main documentation
+│   └── version-diff/           # @holithemes/version-diff (CLI: version-diff)
+├── dev/                        # This guide (not published)
+├── package.json                # Workspace root, published as @holithemes/ht-packages
+└── readme.md                   # Main documentation
 ```
 
 ## 📦 Publishing Packages
@@ -80,35 +80,22 @@ npm publish
 npm view @holithemes/phpcs-config
 ```
 
-#### 3. Shared Utils Package
+#### 3. Version Diff Package
 ```bash
-cd packages/shared-utils
+# From the root: -w picks the package (no cd needed)
+npm version patch -w packages/version-diff
 
-# Update version
-npm version patch
-
-# First publish (one time only)
-npm publish --access public
-
-# Subsequent publishes
-npm publish
+npm publish -w packages/version-diff --access public
 
 # Verify publication
-npm view @holithemes/shared-utils
+npm view @holithemes/version-diff version
 ```
 
-#### 4. Main HT Packages
+#### 4. Root Package (@holithemes/ht-packages)
 ```bash
-cd packages/ht-packages
-
-# Update version
+# From the root directory
 npm version patch
-
-# First publish (one time only)
 npm publish --access public
-
-# Subsequent publishes
-npm publish
 
 # Verify publication
 npm view @holithemes/ht-packages
@@ -132,9 +119,66 @@ npm run publish:all
 # Verify all publications
 npm view @holithemes/eslint-config
 npm view @holithemes/phpcs-config
-npm view @holithemes/shared-utils
+npm view @holithemes/version-diff
 npm view @holithemes/ht-packages
 ```
+
+> `version:*` and `publish:all` touch **every** package. Usually only one changed: bump and
+> publish that one with `-w packages/<name>` instead.
+
+### Staged Publishing (approve on npmjs.com)
+
+npm can hold a publish for review instead of releasing it at once. The publish command still
+succeeds ("Your package is being processed…"), but `npm view` shows only a `0.0.0-stage`
+placeholder and `npm install` of the new version fails with `notarget`. Seen with the first
+publish of `@holithemes/version-diff` (2026-12-05).
+
+- Sign in on npmjs.com, open the package page and approve the waiting release (needs 2FA).
+- Then check: `npm view @holithemes/<name> version` shows the new version.
+
+## 🧩 Adding a New Package
+
+A tool moves here when a second repo needs it, instead of being copied between repos.
+
+1. Create `packages/<name>/` with its own `package.json`:
+   - `"name": "@holithemes/<name>"`, `"version": "0.1.0"`
+   - `"files"`: only what ships (keeps dev files out of the tarball)
+   - `"repository": { "url": "git+https://github.com/holithemes/ht-packages.git", "directory": "packages/<name>" }`
+2. Add a `README.md` for it, and a line in the root `readme.md`.
+3. Run `npm install` at the root so `package-lock.json` registers the new workspace.
+4. Check the tarball before the first publish: `cd packages/<name> && npm pack --dry-run`.
+5. Commit, push, then publish (`npm publish -w packages/<name> --access public`).
+6. Repo-specific settings belong in the consuming repo (e.g. a key in its `package.json`), never
+   in the package.
+
+## 🛠 Working on a Package Locally
+
+Try changes in a real repo before publishing, without installing anything:
+
+```bash
+# From the repo that uses it (its package.json holds the settings)
+node /path/to/ht-packages/packages/version-diff/bin/version-diff.mjs --serve
+```
+
+Or link it so the repo's own npm scripts use your working copy:
+
+```bash
+cd packages/version-diff && npm link
+cd /path/to/plugin && npm link @holithemes/version-diff
+# Back to the published version
+cd /path/to/plugin && npm unlink @holithemes/version-diff && npm install
+```
+
+## ⬆️ Updating the Repos That Use a Package
+
+After publishing a new version:
+
+```bash
+cd /path/to/plugin
+npm update @holithemes/<name>        # within the saved range (e.g. ^0.1.0)
+npm install -D @holithemes/<name>@latest   # to move to a new minor/major
+```
+
 
 ## 🔧 Usage Instructions
 
