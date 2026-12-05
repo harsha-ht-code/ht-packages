@@ -827,7 +827,17 @@
 				el.previousElementSibling.classList.remove('closed');
 			}
 		}
-		item.scrollIntoView({ block: 'nearest' });
+		// At the very top of the page the tree stays at its own top (see toTop)
+		if (!state.homing && viewer.scrollTop > 0) item.scrollIntoView({ block: 'nearest' });
+	}
+
+	// Going home takes the tree to its top too. The page's first file can sit low in
+	// the tree (folders are listed before loose files), so while the page scrolls up
+	// the tree must not follow the highlight back down.
+	let homingTimer = 0;
+	function stopHoming() {
+		state.homing = false;
+		clearTimeout(homingTimer);
 	}
 
 	// Active file = the last shown card whose top has passed the top of the viewer
@@ -850,7 +860,16 @@
 	}
 
 	const topBtn = $('btn-top');
-	const toTop = () => viewer.scrollTo({ top: 0, behavior: 'smooth' });
+	const toTop = () => {
+		state.homing = true;
+		clearTimeout(homingTimer);
+		// Ends when the page reaches the top or on a hand scroll; the timer is only a safety net
+		homingTimer = setTimeout(stopHoming, 5000);
+		viewer.scrollTo({ top: 0, behavior: 'smooth' });
+		$('file-list').scrollTo({ top: 0, behavior: 'smooth' });
+	};
+	// Scrolling by hand mid-way hands the tree back to the highlight
+	['wheel', 'touchstart', 'mousedown', 'keydown'].forEach((t) => viewer.addEventListener(t, () => { if (state.homing) stopHoming(); }, { passive: true }));
 	topBtn.addEventListener('click', toTop);
 	$('brand-top').addEventListener('click', toTop);
 
@@ -861,6 +880,7 @@
 		requestAnimationFrame(() => {
 			tick = false;
 			syncActive();
+			if (state.homing && viewer.scrollTop === 0) stopHoming();
 			topBtn.hidden = viewer.scrollTop < 600;
 		});
 	}, { passive: true });
