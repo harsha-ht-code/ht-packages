@@ -12,6 +12,9 @@ ESLint configuration with security and best practices rules.
 ### [@holithemes/phpcs-config](./packages/phpcs-config)
 PHP CodeSniffer configuration for WordPress projects.
 
+### [@holithemes/version-diff](./packages/version-diff)
+Review what changed between two releases, production files only: text listing, GitHub-compare-style HTML report, or a local server that switches branches live. Configured per repo in `package.json`.
+
 
 ## Installation
 
@@ -19,6 +22,7 @@ Install individual packages:
 ```bash
 npm install @holithemes/eslint-config
 npm install @holithemes/phpcs-config
+npm install --save-dev @holithemes/version-diff
 npm install @holithemes/ht-packages
 npm install @holithemes/shared-utils
 ```
