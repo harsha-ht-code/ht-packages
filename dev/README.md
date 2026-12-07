@@ -11,6 +11,9 @@ ht-packages/
 ├── packages/
 │   ├── eslint-config/          # @holithemes/eslint-config
 │   ├── phpcs-config/           # @holithemes/phpcs-config
+│   ├── ht-packages/            # @holithemes/ht-packages (main)
+├── package.json                # Monorepo workspace config
+└── README.md                   # Main documentation
 │   └── version-diff/           # @holithemes/version-diff (CLI: version-diff)
 ├── dev/                        # This guide (not published)
 ├── package.json                # Workspace root, published as @holithemes/ht-packages
@@ -278,24 +281,6 @@ composer require --dev wp-coding-standards/wpcs
 
 # Lint specific files
 ./vendor/bin/phpcs src/
-```
-
-### Combined Package Usage
-
-#### Installation
-```bash
-npm install --save-dev @holithemes/ht-packages
-```
-
-#### Usage
-```javascript
-import { eslintConfig, validateConfig } from '@holithemes/ht-packages';
-
-// Use ESLint config
-export default eslintConfig;
-
-// Use utilities
-validateConfig(myConfig);
 ```
 
 ## 🧪 Testing Packages

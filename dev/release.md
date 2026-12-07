@@ -6,7 +6,7 @@ This package provides shared configuration for ESLint (JavaScript) and PHP_CodeS
 - **ESLint Config**: `eslint.config.mjs` (ESLint 9+ compatible)
 - **PHPCS Config**: `phpcs.xml` (WordPress Coding Standards)
 
-## 🚀 Setup & Installation
+## 🚀 Configuration
 
 ### 1. Install Dependencies
 
@@ -51,15 +51,75 @@ You do **not** need to run GitHub Actions to publish; you can publish directly f
    npm login
    ```
 
-### Steps to Publish
+### Global Publish
 
-1. **Update Version**: Bump the version number (patch, minor, or major).
+Run these steps from the repository root after signing in with `npm login`.
+
+1. **Update the version of `@holithemes/ht-packages`.** Use `patch`, `minor`, or `major` according to the release.
    ```bash
    npm version patch
    ```
 
-2. **Publish to NPM**:
+2. **Publish the scoped package publicly on npm.**
    ```bash
-   npm publish
+   npm publish --access public
    ```
-   *(If this is a scoped package like `@my-org/ht-packages`, use `npm publish --access public`)*
+
+### Publishing Individual Packages
+
+#### 1. ESLint Config Package
+```bash
+cd packages/eslint-config
+
+# Update version  # or minor/major
+npm version patch
+
+# First publish (sets public access)
+npm publish --access public
+
+# Subsequent publishes
+npm publish
+
+# Verify publication
+npm view @holithemes/eslint-config
+```
+
+#### 2. PHPCS Config Package
+```bash
+cd packages/phpcs-config
+
+# Update version
+npm version patch
+
+# First publish (one time only)
+npm publish --access public
+
+# Subsequent publishes
+npm publish
+
+# Verify publication
+npm view @holithemes/phpcs-config
+```
+
+
+# the commandes to install
+```bash
+npm install --save-dev @holithemes/eslint-config
+
+npm install --save-dev @holithemes/phpcs-config
+         #or 
+npm i @holithemes/eslint-config
+
+npm i @holithemes/phpcs-config
+ ```
+
+
+# auto update for getting the new version
+```bash
+npm i 
+         #or
+npm install 
+         #or
+npm install @holithemes/eslint-config@latest
+
+npm install @holithemes/phpcs-config@latest
