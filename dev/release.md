@@ -6,7 +6,26 @@ This package provides shared configuration for ESLint (JavaScript) and PHP_CodeS
 - **ESLint Config**: `eslint.config.mjs` (ESLint 9+ compatible)
 - **PHPCS Config**: `phpcs.xml` (WordPress Coding Standards)
 
+## 🚀 Setup & Installation
 
+### 1. Install Dependencies
+
+To work on this package locally, install both JavaScript and PHP dependencies:
+
+```bash
+npm install
+composer install
+```
+
+### 2. Verify Installation
+
+Ensure that the linters are working correctly:
+
+```bash
+npm run lint:all
+```
+
+---
 
 ## 🛠 Development Commands
 
