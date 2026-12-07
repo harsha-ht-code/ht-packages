@@ -6,7 +6,7 @@ This package provides shared configuration for ESLint (JavaScript) and PHP_CodeS
 - **ESLint Config**: `eslint.config.mjs` (ESLint 9+ compatible)
 - **PHPCS Config**: `phpcs.xml` (WordPress Coding Standards)
 
-## 🚀 Setup & Installation
+## 🚀 Configuration
 
 ### 1. Install Dependencies
 
