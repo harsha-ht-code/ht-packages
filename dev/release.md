@@ -51,6 +51,20 @@ You do **not** need to run GitHub Actions to publish; you can publish directly f
    npm login
    ```
 
+### Global Publish
+
+Run these steps from the repository root after signing in with `npm login`.
+
+1. **Update the version of `@holithemes/ht-packages`.** Use `patch`, `minor`, or `major` according to the release.
+   ```bash
+   npm version patch
+   ```
+
+2. **Publish the scoped package publicly on npm.**
+   ```bash
+   npm publish --access public
+   ```
+
 ### Publishing Individual Packages
 
 #### 1. ESLint Config Package
