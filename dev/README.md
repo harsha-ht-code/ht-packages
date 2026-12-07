@@ -121,7 +121,6 @@ npm publish
 npm view @holithemes/phpcs-config
 ```
 
-#### 3. Main HT Packages
 #### 3. Version Diff Package
 ```bash
 # From the root: -w picks the package (no cd needed)
