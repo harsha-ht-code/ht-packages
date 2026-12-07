@@ -1,0 +1,34 @@
+{
+  "name": "@holithemes/version-diff",
+  "version": "0.2.0",
+  "description": "Review what changed between two releases, production files only: a GitHub-compare-style report, as a file or from a local server",
+  "type": "module",
+  "bin": {
+    "version-diff": "bin/version-diff.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "report",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "git",
+    "diff",
+    "release",
+    "review",
+    "wordpress",
+    "holithemes"
+  ],
+  "author": "HoliThemes",
+  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/holithemes/ht-packages.git",
+    "directory": "packages/version-diff"
+  }
+}

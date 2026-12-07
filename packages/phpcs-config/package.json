@@ -22,7 +22,7 @@
   "license": "ISC",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/harsha-ht-code/ht-packages.git",
+    "url": "git+https://github.com/holithemes/ht-packages.git",
     "directory": "packages/phpcs-config"
   }
 }
