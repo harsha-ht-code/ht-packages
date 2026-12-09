@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 — 2026-12-09
 
 - Report: **Viewed marks are saved on disk** when served (`--serve`), in the repo's
   `.git/version-diff/viewed.json` (shared by its worktrees, never committed). A server restart,

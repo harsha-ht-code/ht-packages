@@ -1,6 +1,6 @@
 {
   "name": "@holithemes/version-diff",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Review what changed between two releases, production files only: a GitHub-compare-style report, as a file or from a local server",
   "type": "module",
   "bin": {
