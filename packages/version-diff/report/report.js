@@ -57,9 +57,34 @@
 	};
 
 	const reviewKey = (i) => DATA.storagePrefix + FILES[i].p;
-	// A Viewed mark stores the diff's fingerprint; if the file changed since, it no longer counts
-	const isReviewed = (i) => store.get(reviewKey(i)) === FILES[i].v;
-	const isStale = (i) => { const m = store.get(reviewKey(i)); return m !== null && m !== FILES[i].v; };
+	// A Viewed mark stores the diff's fingerprint; if the file changed since, it no longer counts.
+	// Marks live on disk (the server saves them, the report embeds them) and in the browser as a
+	// copy: the disk one survives a new port or browser, the browser one covers a file report.
+	const saved = DATA.viewed || {};
+	const markOf = (i) => saved[FILES[i].p] ?? store.get(reviewKey(i));
+	const isReviewed = (i) => markOf(i) === FILES[i].v;
+	const isStale = (i) => { const m = markOf(i); return m !== null && m !== FILES[i].v; };
+
+	// Changes waiting to reach the server, sent together (Clear all is one request)
+	let unsent = null;
+	function saveMark(i, v) {
+		const p = FILES[i].p;
+		if (v === null) { delete saved[p]; store.del(reviewKey(i)); } else { saved[p] = v; store.set(reviewKey(i), v); }
+		if (!LIVE) return;
+		if (!unsent) {
+			unsent = {};
+			setTimeout(() => {
+				const marks = unsent;
+				unsent = null;
+				fetch('/api/viewed', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix: DATA.storagePrefix, marks }) })
+					.then((r) => { if (!r.ok) throw new Error(r.status); })
+					.catch((e) => console.warn('Viewed marks were not saved to disk; this browser still has them.', e));
+			}, 0);
+		}
+		unsent[p] = v;
+	}
+	// Marks this browser has that the disk doesn't (saved before marks went to disk): move them over
+	if (LIVE) FILES.forEach((f, i) => { const m = store.get(reviewKey(i)); if (m !== null && saved[f.p] === undefined) saveMark(i, m); });
 
 	/* ------------------------------------------------------------------ Theme */
 
@@ -699,7 +724,7 @@
 
 	function setReviewed(i, on) {
 		const card = cards[i];
-		on ? store.set(reviewKey(i), FILES[i].v) : store.del(reviewKey(i));
+		saveMark(i, on ? FILES[i].v : null);
 		card.querySelector('.review-check').checked = on;
 		card.classList.toggle('reviewed', on);
 		card.classList.remove('stale');

@@ -3,7 +3,7 @@
 Review what changed between two releases, **production files only**: the files that ship to users, without tests, dev scripts and build output.
 
 - **Text:** the changed production files, in the terminal or as Markdown.
-- **Report:** a GitHub-compare-style page with a file tree, commits, split / unified diffs, a whole-file view (before and after, every line), and "Viewed" marks that are saved in the browser.
+- **Report:** a GitHub-compare-style page with a file tree, commits, split / unified diffs, a whole-file view (before and after, every line), and "Viewed" marks. With `--serve` the marks are saved in `.git/version-diff/viewed.json`, so a restart, another port or another browser keeps them.
 - **Server:** the same page served from `127.0.0.1`. Its branch picker switches pairs on the spot, and a reload picks up new commits and uncommitted edits.
 
 No dependencies, just Node 18+ and git.
@@ -74,8 +74,8 @@ Add a `versionDiff` key to the `package.json` in the folder you run it from. Eve
 |---|---|---|
 | `title` | package.json `name` | Header of the report. |
 | `production` | the whole repo minus `dev/`, `tests/`, `e2e/`, dotfiles, `*.md`, `*.min.*`, lock and package files | [Git pathspecs](https://git-scm.com/docs/gitglossary#Documentation/gitglossary.txt-aiddefpathspecapathspec) of the files that ship. Mirror the bundle script. |
-| `storageKey` | from the package name | localStorage prefix for Viewed marks, theme, view and recent comparisons. Give each repo its own. |
-| `port` | `4790` | Port for `--serve`. Keep it fixed and different per repo: browsers keep Viewed marks per address. |
+| `storageKey` | from the package name | localStorage prefix for theme, view, recent comparisons and the browser's copy of Viewed marks. Give each repo its own. |
+| `port` | `4790` | Port for `--serve`. Keep it fixed and different per repo: browsers keep recent comparisons and settings per address. |
 | `ledger` | `dev/releases.json` | `{ "releases": [{ "version": "4.48", "commit": "…" }] }`, newest first. Optional. |
 | `reportDir` | `dev/reports/version-diff` | Where `--open` writes `index.html`. Add it to `.gitignore`. |
 

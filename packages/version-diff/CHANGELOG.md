@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Report: **Viewed marks are saved on disk** when served (`--serve`), in the repo's
+  `.git/version-diff/viewed.json` (shared by its worktrees, never committed). A server restart,
+  a new port or another browser keeps them; before, they lived only in the browser, per address.
+  Marks the browser already has are moved there the first time the served report opens. File
+  reports (`--open`) show the saved marks too and keep new ones in the browser.
+
 ## 0.2.0 — 2026-12-05
 
 - Report: **Show the whole file** button on each modified file (or press `e`): every line,

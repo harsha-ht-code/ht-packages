@@ -13,6 +13,7 @@ import { createHash } from 'crypto';
 import { fileURLToPath } from 'url';
 import { config, PATHSPEC } from './config.mjs';
 import { detectBaseBranch, currentBranch, listRefs } from './git-refs.mjs';
+import { readViewed } from './viewed.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = config.root;
@@ -342,12 +343,15 @@ export function generateDiffReport(baseRef, headRef, options = {}) {
 
 	const refs = listRefs();
 
+	const storagePrefix = `${KEY}_rev_${base}_${head}${direct ? '_direct' : ''}_`;
 	const data = {
 		base,
 		head,
 		direct,
 		storageKey: KEY,
-		storagePrefix: `${KEY}_rev_${base}_${head}${direct ? '_direct' : ''}_`,
+		storagePrefix,
+		// Viewed marks saved on disk (viewed.mjs); the browser's own copy fills any gap
+		viewed: readViewed(storagePrefix),
 		files: files.map(toClientFile),
 		commits,
 		commitDiffs: embedded ? 'embedded' : 'none',
@@ -436,7 +440,7 @@ ${readAsset('report.css', '</style')}
     </div>
 
     <div class="header-group">
-      <div class="audit-progress" title="Files marked Viewed (saved in this browser for this comparison)">
+      <div class="audit-progress" title="Files marked Viewed in this comparison (the server saves them in the repo's .git folder; a file report keeps them in this browser)">
         <span>Viewed <strong id="reviewed-count">0</strong> / ${files.length}</span>
         <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-bar"></div></div>
         <button class="btn-subtle" id="btn-reset-audit" type="button" title="Clear all Viewed marks">Reset</button>

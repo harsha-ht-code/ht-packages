@@ -12,6 +12,8 @@
 import http from 'http';
 import { generateDiffReport, commitFiles, wholeFileHunks } from './html.mjs';
 import { resolveRef, currentBranch } from './git-refs.mjs';
+import { writeViewed } from './viewed.mjs';
+import { config } from './config.mjs';
 
 // What a branch / tag / sha looks like; refs reach a shell command in the generator
 const SAFE_REF = /^[\w][\w./@^~+-]*$/;
@@ -23,6 +25,42 @@ function errorPage(message) {
 <style>body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:560px;margin:80px auto;padding:0 16px;color:#1f2328}
 @media (prefers-color-scheme:dark){body{background:#0d1117;color:#e6edf3}a{color:#4493f8}}code{font-size:13px}</style></head>
 <body><h2>Can't compare that</h2><p>${message}</p><p><a href="/">Back to the default comparison</a></p></body></html>`;
+}
+
+const VIEWED_BODY_LIMIT = 1024 * 1024;
+
+/**
+ * Save Viewed marks: { prefix, marks: { path: fingerprint | null } }.
+ * JSON only, from our own page: a page elsewhere can't send that without a
+ * preflight this server never answers, and its Origin would not match.
+ */
+function saveViewed(req, send) {
+	const origin = req.headers.origin;
+	if ((origin && origin !== `http://${req.headers.host}`) || !/^application\/json\b/.test(req.headers['content-type'] || '')) {
+		return send(403, '{"error":"forbidden"}', 'application/json');
+	}
+	let body = '';
+	req.on('data', (chunk) => {
+		body += chunk;
+		if (body.length > VIEWED_BODY_LIMIT) req.destroy();
+	});
+	req.on('end', () => {
+		let data;
+		try { data = JSON.parse(body); } catch (e) { data = null; }
+		const prefix = data && data.prefix;
+		const marks = data && data.marks;
+		const ok = typeof prefix === 'string' && prefix.length < 512 && prefix.startsWith(`${config.storageKey}_rev_`) &&
+			marks && typeof marks === 'object' && !Array.isArray(marks) &&
+			Object.entries(marks).every(([p, v]) => p.length < 4096 && (v === null || /^[0-9a-f]{12}$/.test(v)));
+		if (!ok) return send(400, '{"error":"bad request"}', 'application/json');
+		try {
+			writeViewed(prefix, marks);
+			send(200, '{"ok":true}', 'application/json');
+		} catch (e) {
+			console.error(e);
+			send(500, '{"error":"could not save"}', 'application/json');
+		}
+	});
 }
 
 /**
@@ -39,9 +77,10 @@ export function startServer(defaults, port = 4790) {
 
 		// Only answer for our own address: a page elsewhere can't rebind a hostname onto this port
 		if (!/^(127\.0\.0\.1|localhost):\d+$/.test(req.headers.host || '')) return send(403, 'Forbidden', 'text/plain');
+		const url = new URL(req.url, 'http://127.0.0.1');
+		if (url.pathname === '/api/viewed' && req.method === 'POST') return saveViewed(req, send);
 		if (req.method !== 'GET') return send(405, 'Method not allowed', 'text/plain');
 
-		const url = new URL(req.url, 'http://127.0.0.1');
 		if (url.pathname === '/favicon.ico') return send(204, '');
 		if (url.pathname === '/api/commit') {
 			// One commit's own diff, for the report's commit view
@@ -93,8 +132,8 @@ export function startServer(defaults, port = 4790) {
 		}
 	});
 
-	// The port is part of the page's origin, and Viewed marks are saved per origin:
-	// keep it fixed, and only move on when it is taken
+	// The port is part of the page's origin, and the browser keeps recent comparisons and
+	// settings per origin (Viewed marks are on disk): keep it fixed, and only move on when it is taken
 	return new Promise((resolve, reject) => {
 		let tries = 0;
 		server.on('error', (e) => {
@@ -102,7 +141,7 @@ export function startServer(defaults, port = 4790) {
 			else reject(e);
 		});
 		server.on('listening', () => {
-			if (tries) console.warn(`\n⚠️  Port ${port - tries} is busy, so this runs on ${port}. Viewed marks and recent comparisons are kept per address, so the ones from ${port - tries} won't show here.\n    If an older server was paused with Ctrl+Z, it still holds that port: \`lsof -ti tcp:${port - tries} | xargs kill\` frees it.`);
+			if (tries) console.warn(`\n⚠️  Port ${port - tries} is busy, so this runs on ${port}. Recent comparisons and settings are kept per address, so the ones from ${port - tries} won't show here (Viewed marks still do).\n    If an older server was paused with Ctrl+Z, it still holds that port: \`lsof -ti tcp:${port - tries} | xargs kill\` frees it.`);
 			resolve(`http://127.0.0.1:${port}/`);
 		});
 		server.listen(port, '127.0.0.1');

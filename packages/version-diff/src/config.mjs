@@ -7,7 +7,7 @@
  *     "title": "Click to Chat",                 // report header; default: package.json name
  *     "production": ["plugin.php", "inc/", ":(exclude)*.min.js"],  // git pathspecs of shipped files
  *     "storageKey": "ctc_diff",                 // localStorage prefix (Viewed marks, theme, …)
- *     "port": 4790,                             // --serve port; keep it fixed: marks are saved per address
+ *     "port": 4790,                             // --serve port; keep it fixed: recent comparisons and settings are saved per address
  *     "ledger": "dev/releases.json",            // { releases: [{ version, commit }] }, newest first
  *     "reportDir": "dev/reports/version-diff"   // where --open writes index.html
  *   }
