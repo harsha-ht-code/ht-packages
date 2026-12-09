@@ -66,10 +66,25 @@ function saveViewed(req, send) {
 /**
  * @param {{base:string, head:string|null, direct:boolean}} defaults  the pair "/" shows;
  *        head null = whichever branch is checked out at the time of the request
+ * @param {{idleMinutes?: number}} options  idleMinutes: exit after that long with no request
+ *        (the hub starts servers on demand and lets unused ones go)
  * @return {Promise<string>} the URL it listens on
  */
-export function startServer(defaults, port = 4790) {
+export function startServer(defaults, port = 4790, options = {}) {
+	let idleTimer = null;
+	const idleMs = (options.idleMinutes || 0) * 60 * 1000;
+	const resetIdle = () => {
+		if (!idleMs) return;
+		clearTimeout(idleTimer);
+		idleTimer = setTimeout(() => {
+			console.log(`\nUnused for ${options.idleMinutes} minutes: stopping.`);
+			process.exit(0);
+		}, idleMs);
+	};
+	resetIdle();
+
 	const server = http.createServer((req, res) => {
+		resetIdle();
 		const send = (code, body, type = 'text/html; charset=utf-8') => {
 			res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' });
 			res.end(body);
@@ -82,6 +97,8 @@ export function startServer(defaults, port = 4790) {
 		if (req.method !== 'GET') return send(405, 'Method not allowed', 'text/plain');
 
 		if (url.pathname === '/favicon.ico') return send(204, '');
+		// Which project this is, so the hub can tell its own server from another one on the port
+		if (url.pathname === '/api/info') return send(200, JSON.stringify({ root: config.root, title: config.title }), 'application/json');
 		if (url.pathname === '/api/commit') {
 			// One commit's own diff, for the report's commit view
 			const sha = url.searchParams.get('sha') || '';
