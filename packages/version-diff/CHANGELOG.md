@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- README: HoliThemes repos run it through ht-smart (`ht-smart:diff`), which installs it and runs
+  the server in the background; the repos keep only their `versionDiff` settings.
+
 ## 0.3.0 — 2026-12-09
 
 - Report: **Viewed marks are saved on disk** when served (`--serve`), in the repo's

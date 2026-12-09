@@ -201,6 +201,8 @@ Try changes in a real repo before publishing, without installing anything:
 node /path/to/ht-packages/packages/version-diff/bin/version-diff.mjs --serve
 ```
 
+For version-diff, use a spare port (`--port 4799`) so the working copy doesn't collide with the server `ht-smart:diff` runs on 4790. Ctrl+C stops it.
+
 Or link it so the repo's own npm scripts use your working copy:
 
 ```bash
@@ -213,6 +215,16 @@ cd /path/to/plugin && npm unlink @holithemes/version-diff && npm install
 ## ⬆️ Updating the Repos That Use a Package
 
 After publishing a new version:
+
+**version-diff** is used from ht-smart only (the plugin repos keep just their `versionDiff` settings). Update it there, once for everyone:
+
+```bash
+cd /path/to/ht-smart
+npm install @holithemes/version-diff@^X.Y.0   # a 0.x minor needs the explicit range
+# commit package.json + package-lock.json; others git pull, and their next ht-smart:diff installs it and restarts the server
+```
+
+**Other packages**, in each repo that uses them:
 
 ```bash
 cd /path/to/plugin

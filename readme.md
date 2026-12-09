@@ -21,7 +21,7 @@ Review what changed between two releases, production files only: text listing, G
 |---|---|---|---|
 | `@holithemes/eslint-config` | [npmjs.com](https://www.npmjs.com/package/@holithemes/eslint-config) | [packages/eslint-config](./packages/eslint-config) | |
 | `@holithemes/phpcs-config` | [npmjs.com](https://www.npmjs.com/package/@holithemes/phpcs-config) | [packages/phpcs-config](./packages/phpcs-config) | |
-| `@holithemes/version-diff` | [npmjs.com](https://www.npmjs.com/package/@holithemes/version-diff) | [packages/version-diff](./packages/version-diff) | Click to Chat, Click to Chat PRO |
+| `@holithemes/version-diff` | [npmjs.com](https://www.npmjs.com/package/@holithemes/version-diff) | [packages/version-diff](./packages/version-diff) | ht-smart (`ht-smart:diff`), for Click to Chat, PRO, Demo, HT Code |
 
 - All `@holithemes` packages on npm: [npmjs.com/org/holithemes](https://www.npmjs.com/org/holithemes)
 - Repository: [github.com/holithemes/ht-packages](https://github.com/holithemes/ht-packages)

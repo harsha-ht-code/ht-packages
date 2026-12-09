@@ -8,9 +8,11 @@ Review what changed between two releases, **production files only**: the files t
 
 No dependencies, just Node 18+ and git.
 
+> **HoliThemes repos run it through ht-smart:** `ht-smart:diff`, from inside any repo. ht-smart installs this package, starts the server in the background and keeps it updated (a `git pull` in ht-smart is enough). The repos themselves hold only their `versionDiff` settings: no dependency, no npm scripts. Setup, commands and a test checklist: `dev/version-diff/README.md` in the ht-smart repo. The rest of this page is for using the package on its own.
+
 [npm](https://www.npmjs.com/package/@holithemes/version-diff) · [Source](https://github.com/holithemes/ht-packages/tree/main/packages/version-diff) · [Changelog](./CHANGELOG.md)
 
-## Install
+## Install (on its own)
 
 ```bash
 npm install --save-dev @holithemes/version-diff
