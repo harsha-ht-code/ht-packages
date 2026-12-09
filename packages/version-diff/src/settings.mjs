@@ -1,6 +1,16 @@
 /**
- * One project's settings, read without side effects: the CLI reads its own
- * (config.mjs), the hub reads every registered project's.
+ * One project's settings, read without side effects: the CLI reads its own,
+ * the server reads every registered project's (project.mjs). Everything comes
+ * from the "versionDiff" key of the project folder's package.json; every
+ * field is optional.
+ *
+ *   "versionDiff": {
+ *     "title": "Click to Chat",                 // report header; default: package.json name
+ *     "production": ["plugin.php", "inc/", ":(exclude)*.min.js"],  // git pathspecs of shipped files
+ *     "storageKey": "ctc_diff",                 // localStorage prefix (theme, view, recent comparisons, …)
+ *     "ledger": "dev/releases.json",            // { releases: [{ version, commit }] }, newest first
+ *     "reportDir": "dev/reports/version-diff"   // where --open writes index.html
+ *   }
  */
 
 import fs from 'fs';
@@ -55,7 +65,6 @@ export function readSettings(cwd) {
 		title: own.title || name,
 		production: Array.isArray(own.production) && own.production.length ? own.production : DEFAULT_PRODUCTION,
 		storageKey: (own.storageKey || `${name.replace(/^@[^/]+\//, '').replace(/[^\w]+/g, '_')}_diff`).replace(/[^\w-]/g, '_'),
-		port: Number(own.port) || 4790,
 		ledger: path.resolve(root, own.ledger || 'dev/releases.json'),
 		reportDir: path.resolve(root, own.reportDir || 'dev/reports/version-diff')
 	};

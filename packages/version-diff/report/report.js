@@ -76,7 +76,7 @@
 			setTimeout(() => {
 				const marks = unsent;
 				unsent = null;
-				fetch('/api/viewed', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix: DATA.storagePrefix, marks }) })
+				fetch('api/viewed', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefix: DATA.storagePrefix, marks }) })
 					.then((r) => { if (!r.ok) throw new Error(r.status); })
 					.catch((e) => console.warn('Viewed marks were not saved to disk; this browser still has them.', e));
 			}, 0);
@@ -321,7 +321,7 @@
 				if (f.o && f.o !== f.p) q.set('old', f.o);
 				if (DATA.direct) q.set('direct', '1');
 				if (DATA.uncommitted && DATA.uncommitted.length) q.set('wt', '1');
-				const res = await fetch(`/api/full?${q}`);
+				const res = await fetch(`api/full?${q}`);
 				if (!res.ok) throw new Error('git could not show it');
 				f.fh = (await res.json()).hunks;
 			} catch (err) {
@@ -608,7 +608,7 @@
 		const c = DATA.commits[k];
 		if (c.x) return c.x;
 		if (commitCache.has(k)) return commitCache.get(k);
-		const res = await fetch(`/api/commit?sha=${encodeURIComponent(c.h)}`);
+		const res = await fetch(`api/commit?sha=${encodeURIComponent(c.h)}`);
 		if (!res.ok) throw new Error(`git could not show ${c.h}`);
 		const files = (await res.json()).files;
 		files.forEach((f) => { f.lang = CtcSyntax.langOf(f.p); });
@@ -1270,7 +1270,7 @@
 		function compareUrl() {
 			const q = new URLSearchParams({ base: pick.base, head: pick.head });
 			if (direct) q.set('direct', '1');
-			return `/?${q}`;
+			return `?${q}`;
 		}
 
 		function compare(e) {

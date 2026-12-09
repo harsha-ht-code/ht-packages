@@ -1,15 +1,16 @@
 /**
  * version-diff — compare two git refs and review ONLY the files that ship.
  * Run it from the repo's root (an npm script does that). Settings: the
- * "versionDiff" key in that folder's package.json, see src/config.mjs.
+ * "versionDiff" key in that folder's package.json, see src/settings.mjs.
  *
  *   version-diff [base] [head] [--direct] [--markdown]   list the production files that changed
  *   version-diff --open  [base] [head] [--direct]        HTML report (file), opened in the browser
- *   version-diff --serve [base] [head] [--direct]        same report from 127.0.0.1; its branch
+ *   version-diff --serve [base] [head] [--direct]        this project in the one local server
+ *                                                        (started if it isn't running): its branch
  *                                                        picker switches pairs, a reload picks up
  *                                                        new commits and uncommitted edits
  *   version-diff --list                                  branches, newest first
- *   version-diff hub [--install | --uninstall]           every project on one page (see hub.mjs)
+ *   version-diff server [--install | --uninstall]        the one server, from any folder (server-command.mjs)
  *
  * Defaults: base = last shipped release (ledger, else highest release/*),
  * head = the checked-out branch (with --serve: whatever is checked out when the page loads).
@@ -22,14 +23,21 @@
 
 import path from 'path';
 import { execSync } from 'child_process';
-import { config, PATHSPEC } from './config.mjs';
+import { loadProject, useProject } from './project.mjs';
 import { detectBaseBranch, currentBranch, resolveRef, listRefs } from './git-refs.mjs';
 import { registerProject } from './registry.mjs';
 
 const args = process.argv.slice(2);
 const has = (flag) => args.includes(flag);
 
-// The hub lists every project version-diff has run in
+const config = loadProject(process.cwd());
+if (!config) {
+	console.error('✖ version-diff: not inside a git repository.');
+	process.exit(1);
+}
+useProject(config);
+const PATHSPEC = config.pathspec;
+// The server's home page lists every project version-diff has run in
 registerProject(process.cwd());
 
 const isMarkdown = has('--markdown');
@@ -42,15 +50,15 @@ if (has('--help') || has('-h')) {
 
   (no flag)  production files that changed between base and head
   --open     HTML report → ${path.relative(config.root, config.reportDir)}/index.html
-  --serve    the report from http://127.0.0.1:${config.port}/ (Ctrl+C stops it)
-             --no-open: don't open the browser; --idle <minutes>: stop after that long unused
+  --serve    this project in the local server, http://127.0.0.1:4790/ (started if it isn't
+             running; Ctrl+C stops it). --port <n>: another port; --no-open: no browser
   --list     branches, newest first
   --direct   tree vs tree (base..head) instead of since fork (base...head)
 
-  hub        every project on one page, each server started when you open it
-             --port <n> (default 4780), --install / --uninstall: start it at login (macOS)
+  server     the one server for every project, from any folder: version-diff server
+             --port <n>, --install / --uninstall: start it at login (macOS)
 
-Settings: "versionDiff" in package.json (title, production, storageKey, port, ledger, reportDir).`);
+Settings: "versionDiff" in package.json (title, production, storageKey, ledger, reportDir).`);
 	process.exit(0);
 }
 
@@ -139,8 +147,7 @@ if (has('--list')) {
 
 // Flag values, so they aren't taken for refs
 const valueOf = (flag) => { const i = args.indexOf(flag); return i > -1 ? args[i + 1] : undefined; };
-const idleMinutes = Number(valueOf('--idle')) || 0;
-const positional = args.filter((a, i) => !a.startsWith('-') && args[i - 1] !== '--idle');
+const positional = args.filter((a, i) => !a.startsWith('-') && args[i - 1] !== '--port');
 if (positional.length > 2) {
 	console.error(`${C.red}✖ Expected at most two refs (base, head), got: ${positional.join(' ')}${C.reset}`);
 	process.exit(1);
@@ -151,24 +158,43 @@ const head = resolveOrExit(positional[1] || currentBranch(), 'head');
 
 if (has('--serve')) {
 	// Loaded only here: the server pulls in the report generator
-	const { startServer } = await import('./server.mjs');
-	// No head typed: the server follows whatever branch is checked out when the page loads
-	startServer({ base, head: positional[1] ? head : null, direct: isDirect }, config.port, { idleMinutes })
-		.then((url) => {
-			// The hub reads this line for the address (the port moves on when it is taken)
-			console.log(`\n🌐 Version diff on ${url}  (pick branches in the page; Ctrl+C to stop)\n`);
-			if (!has('--no-open')) openInBrowser(url);
-		})
-		.catch((e) => {
-			console.error(`${C.red}✖ Could not start the server: ${e.message}${C.reset}`);
-			process.exit(1);
-		});
+	const { startServer, serverRunning, projectEntries, DEFAULT_PORT } = await import('./server.mjs');
+	const port = Number(valueOf('--port')) || DEFAULT_PORT;
+	const entry = projectEntries().find((x) => x.dir === process.cwd());
+	if (!entry) {
+		console.error(`${C.red}✖ Could not add this folder to the project list.${C.reset}`);
+		process.exit(1);
+	}
+	// Refs typed: open that pair. None: the page follows whatever is checked out when it loads
+	const q = new URLSearchParams();
+	if (positional[0]) q.set('base', base);
+	if (positional[1]) q.set('head', head);
+	if (isDirect) q.set('direct', '1');
+	const page = (root) => `${root}p/${entry.slug}/${String(q) ? `?${q}` : ''}`;
+	const show = (url) => {
+		if (!has('--no-open')) openInBrowser(url);
+	};
+	if (await serverRunning(port)) {
+		const url = page(`http://127.0.0.1:${port}/`);
+		console.log(`\n🌐 Already running: ${url}\n`);
+		show(url);
+	} else {
+		startServer(port)
+			.then((root) => {
+				console.log(`\n🌐 Version diff on ${page(root)}  (every project: ${root}; Ctrl+C to stop)\n`);
+				show(page(root));
+			})
+			.catch((e) => {
+				console.error(`${C.red}✖ Could not start the server: ${e.code === 'EADDRINUSE' ? `port ${port} is taken by something else (an older version-diff?). Stop it, or use --port.` : e.message}${C.reset}`);
+				process.exit(1);
+			});
+	}
 } else if (has('--open')) {
 	const { generateDiffReport } = await import('./html.mjs');
 	const res = generateDiffReport(base, head, { direct: isDirect });
 	console.log(`\n✅ Production diff: ${res.totalFiles} files (+${res.totalAdd} / -${res.totalDel})`);
 	console.log(`📄 Report: ${path.relative(config.root, res.file)}\n`);
-	openInBrowser(res.file);
+	if (!has('--no-open')) openInBrowser(res.file);
 } else {
 	review(base, head, isDirect);
 }

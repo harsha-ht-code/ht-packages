@@ -7,14 +7,18 @@
   a new port or another browser keeps them; before, they lived only in the browser, per address.
   Marks the browser already has are moved there the first time the served report opens. File
   reports (`--open`) show the saved marks too and keep new ones in the browser.
-- **Hub:** `version-diff hub` is one page for every project, at `http://127.0.0.1:4780/`.
-  Projects add themselves the first time any version-diff command runs in them
-  (`~/.config/version-diff/projects.json`). Opening one starts its server on its own port, or
-  reuses the one already running; servers the hub started stop after 60 minutes unused.
-  `version-diff hub --install` starts the hub at login (macOS launchd), `--uninstall` removes it.
-- Server: `--no-open` (don't open the browser), `--idle <minutes>` (stop when unused), and
-  `/api/info` (which project a server belongs to, so the hub can reuse it).
-- The CLI moved to `src/cli.mjs`; `bin/version-diff.mjs` only picks between it and the hub.
+- **One server for every project.** `version-diff --serve` opens the project in a single local
+  server at `http://127.0.0.1:4790/` (and starts it if it isn't running). Its home page lists
+  every project version-diff has run in (`~/.config/version-diff/projects.json`), and a folder
+  can be added there; each project's report is at `/p/<folder-name>/`, with an "All projects"
+  link in its header. `version-diff server` runs it from any folder; `--install` starts it at
+  login (macOS launchd), `--uninstall` removes that. `--port <n>` changes the port.
+- **The `port` setting is no longer used**: every project shares the one server, so remove
+  `versionDiff.port` from package.json. The report's URLs are now relative to its project.
+- `--no-open` skips opening the browser, for `--serve` and `--open`.
+- Code: the project is passed per request (`src/project.mjs`) instead of read once from the
+  working folder; `src/config.mjs` is replaced by `src/settings.mjs` + `src/project.mjs`, and
+  the CLI moved to `src/cli.mjs` (`bin/version-diff.mjs` picks between it and `server`).
 
 ## 0.2.0 — 2026-12-05
 

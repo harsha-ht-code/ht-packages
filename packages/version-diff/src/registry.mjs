@@ -1,5 +1,6 @@
 /**
- * The projects the hub lists: every folder version-diff has run in.
+ * The projects the server lists: every folder version-diff has run in, or that
+ * was added on its home page.
  * ~/.config/version-diff/projects.json (or $XDG_CONFIG_HOME): { "projects": ["/abs/dir", …] }.
  */
 

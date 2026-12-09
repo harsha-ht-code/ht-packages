@@ -9,18 +9,21 @@
 import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
-import { config } from './config.mjs';
+import { project } from './project.mjs';
 
-let file = null;
+// The marks file of each repo, found once: repo root → path ('' when git can't say)
+const files = new Map();
 function viewedFile() {
-	if (file !== null) return file;
-	try {
-		const dir = execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: config.root, stdio: ['pipe', 'pipe', 'ignore'] }).toString().trim();
-		file = path.join(path.resolve(config.root, dir), 'version-diff', 'viewed.json');
-	} catch (e) {
-		file = '';
+	const root = project().root;
+	if (!files.has(root)) {
+		try {
+			const dir = execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: root, stdio: ['pipe', 'pipe', 'ignore'] }).toString().trim();
+			files.set(root, path.join(path.resolve(root, dir), 'version-diff', 'viewed.json'));
+		} catch (e) {
+			files.set(root, '');
+		}
 	}
-	return file;
+	return files.get(root);
 }
 
 function readAll() {

@@ -218,6 +218,17 @@ header {
 }
 .header-group > * { white-space: nowrap; }
 
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--text-muted);
+}
+.home-link:hover { background: var(--hover); color: var(--text); }
+
 .brand-title {
   font-size: 14px;
   font-weight: 600;

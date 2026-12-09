@@ -6,13 +6,11 @@
 
 import fs from 'fs';
 import { execFileSync } from 'child_process';
-import { config } from './config.mjs';
-
-const ROOT_DIR = config.root;
+import { project } from './project.mjs';
 
 function git(args) {
 	try {
-		return execFileSync('git', args, { cwd: ROOT_DIR, maxBuffer: 16 * 1024 * 1024, stdio: ['pipe', 'pipe', 'ignore'] })
+		return execFileSync('git', args, { cwd: project().root, maxBuffer: 16 * 1024 * 1024, stdio: ['pipe', 'pipe', 'ignore'] })
 			.toString()
 			.trim();
 	} catch {
@@ -22,7 +20,7 @@ function git(args) {
 
 function readLedger() {
 	try {
-		return JSON.parse(fs.readFileSync(config.ledger, 'utf8')).releases || [];
+		return JSON.parse(fs.readFileSync(project().ledger, 'utf8')).releases || [];
 	} catch {
 		return [];
 	}

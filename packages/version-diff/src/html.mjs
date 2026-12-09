@@ -1,6 +1,6 @@
 /**
  * The HTML report: compares two git refs and renders a self-contained,
- * GitHub-compare-style page of ONLY production files (see config.mjs): file
+ * GitHub-compare-style page of ONLY production files (see settings.mjs): file
  * tree, commits, split / unified diffs with syntax colours, Viewed tracking.
  * The page's CSS and JS live in ../report/ and are inlined here; this file
  * parses git and embeds the data.
@@ -11,15 +11,11 @@ import path from 'path';
 import { execSync, execFileSync } from 'child_process';
 import { createHash } from 'crypto';
 import { fileURLToPath } from 'url';
-import { config, PATHSPEC } from './config.mjs';
+import { project } from './project.mjs';
 import { detectBaseBranch, currentBranch, listRefs } from './git-refs.mjs';
 import { readViewed } from './viewed.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT_DIR = config.root;
-const REPORT_DIR = config.reportDir;
-const OUT_FILE = path.join(REPORT_DIR, 'index.html');
-const KEY = config.storageKey;
 
 // Same diff text whatever the user's git config (color.ui=always, diff.noprefix, an external diff tool)
 const DIFF_OPTS = '--no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/';
@@ -33,7 +29,7 @@ const WHOLE_FILE = '-U100000';
 
 function runGit(command) {
 	try {
-		return execSync(command, { cwd: ROOT_DIR, maxBuffer: 64 * 1024 * 1024, stdio: ['pipe', 'pipe', 'ignore'] }).toString();
+		return execSync(command, { cwd: project().root, maxBuffer: 64 * 1024 * 1024, stdio: ['pipe', 'pipe', 'ignore'] }).toString();
 	} catch (error) {
 		return null;
 	}
@@ -44,8 +40,8 @@ function runGit(command) {
  * plus new untracked files. Only asked when head is the checked-out branch.
  */
 function uncommittedFiles() {
-	const tracked = (runGit(`git diff --no-color --name-only HEAD -- ${PATHSPEC}`) || '').split('\n').filter(Boolean);
-	const untracked = (runGit(`git ls-files --others --exclude-standard -- ${PATHSPEC}`) || '').split('\n').filter(Boolean);
+	const tracked = (runGit(`git diff --no-color --name-only HEAD -- ${project().pathspec}`) || '').split('\n').filter(Boolean);
+	const untracked = (runGit(`git ls-files --others --exclude-standard -- ${project().pathspec}`) || '').split('\n').filter(Boolean);
 	return { tracked, untracked };
 }
 
@@ -53,7 +49,7 @@ function uncommittedFiles() {
 function untrackedDiff(file) {
 	const args = ['diff', '--no-index', ...DIFF_OPTS.split(' '), '--', '/dev/null', file];
 	try {
-		return execFileSync('git', args, { cwd: ROOT_DIR, maxBuffer: 64 * 1024 * 1024, stdio: ['pipe', 'pipe', 'ignore'] }).toString();
+		return execFileSync('git', args, { cwd: project().root, maxBuffer: 64 * 1024 * 1024, stdio: ['pipe', 'pipe', 'ignore'] }).toString();
 	} catch (e) {
 		return e.stdout ? e.stdout.toString() : '';
 	}
@@ -184,7 +180,7 @@ function refData(refs) {
  */
 function embedCommitDiffs(base, head, commits) {
 	if (!commits.length) return false;
-	const out = runGit(`git log -p --no-merges ${DIFF_OPTS} --format=%x1e%h '${base}'..'${head}' -- ${PATHSPEC}`);
+	const out = runGit(`git log -p --no-merges ${DIFF_OPTS} --format=%x1e%h '${base}'..'${head}' -- ${project().pathspec}`);
 	if (!out || out.length > COMMIT_EMBED_LIMIT) return false;
 	const byHash = new Map();
 	for (const rec of out.split('\x1e').filter((r) => r.trim())) {
@@ -228,7 +224,7 @@ export function wholeFileHunks(q) {
 	const paths = q.oldPath && q.oldPath !== q.path ? [q.oldPath, q.path] : [q.path];
 	let out;
 	try {
-		out = execFileSync('git', ['diff', ...DIFF_OPTS.split(' '), '-M', WHOLE_FILE, ...range, '--', ...paths], { cwd: ROOT_DIR, maxBuffer: 64 * 1024 * 1024, stdio: ['pipe', 'pipe', 'ignore'] }).toString();
+		out = execFileSync('git', ['diff', ...DIFF_OPTS.split(' '), '-M', WHOLE_FILE, ...range, '--', ...paths], { cwd: project().root, maxBuffer: 64 * 1024 * 1024, stdio: ['pipe', 'pipe', 'ignore'] }).toString();
 	} catch (e) {
 		return null;
 	}
@@ -238,7 +234,7 @@ export function wholeFileHunks(q) {
 
 /** One commit's own production diff, for the server's /api/commit. */
 export function commitFiles(sha) {
-	const out = runGit(`git show ${DIFF_OPTS} --format= -p '${sha}' -- ${PATHSPEC}`);
+	const out = runGit(`git show ${DIFF_OPTS} --format= -p '${sha}' -- ${project().pathspec}`);
 	return out === null ? null : parseGitDiff(out, new Map()).map(toClientFile);
 }
 
@@ -301,7 +297,7 @@ export function generateDiffReport(baseRef, headRef, options = {}) {
 	const base = baseRef || detectBaseBranch();
 	const head = headRef || currentBranch();
 	const direct = Boolean(options.direct);
-	const pathspecStr = PATHSPEC;
+	const pathspecStr = project().pathspec;
 
 	// Head is the checked-out branch: compare the working folder, so edits show before they are committed
 	const local = head === currentBranch() || head === 'HEAD' ? uncommittedFiles() : { tracked: [], untracked: [] };
@@ -343,6 +339,7 @@ export function generateDiffReport(baseRef, headRef, options = {}) {
 
 	const refs = listRefs();
 
+	const KEY = project().storageKey;
 	const storagePrefix = `${KEY}_rev_${base}_${head}${direct ? '_direct' : ''}_`;
 	const data = {
 		base,
@@ -402,8 +399,9 @@ ${readAsset('report.css', '</style')}
 <body>
   <header>
     <div class="header-group">
+      ${options.homeUrl ? `<a class="home-link" href="${escapeHtml(options.homeUrl)}" title="All projects"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 1h4.5c.97 0 1.75.78 1.75 1.75v4.5C8 8.22 7.22 9 6.25 9h-4.5C.78 9 0 8.22 0 7.25v-4.5C0 1.78.78 1 1.75 1Zm0 1.5a.25.25 0 0 0-.25.25v4.5c0 .14.11.25.25.25h4.5a.25.25 0 0 0 .25-.25v-4.5a.25.25 0 0 0-.25-.25ZM11.75 1h2.5c.97 0 1.75.78 1.75 1.75v2.5C16 6.22 15.22 7 14.25 7h-2.5C10.78 7 10 6.22 10 5.25v-2.5C10 1.78 10.78 1 11.75 1Zm0 1.5a.25.25 0 0 0-.25.25v2.5c0 .14.11.25.25.25h2.5a.25.25 0 0 0 .25-.25v-2.5a.25.25 0 0 0-.25-.25ZM1.75 11h2.5c.97 0 1.75.78 1.75 1.75v.5C6 14.22 5.22 15 4.25 15h-2.5C.78 15 0 14.22 0 13.25v-.5C0 11.78.78 11 1.75 11Zm0 1.5a.25.25 0 0 0-.25.25v.5c0 .14.11.25.25.25h2.5a.25.25 0 0 0 .25-.25v-.5a.25.25 0 0 0-.25-.25ZM9.75 9h4.5c.97 0 1.75.78 1.75 1.75v2.5c0 .97-.78 1.75-1.75 1.75h-4.5C8.78 15 8 14.22 8 13.25v-2.5C8 9.78 8.78 9 9.75 9Zm0 1.5a.25.25 0 0 0-.25.25v2.5c0 .14.11.25.25.25h4.5a.25.25 0 0 0 .25-.25v-2.5a.25.25 0 0 0-.25-.25Z"/></svg></a>` : ''}
       <div class="brand-title" id="brand-top" title="Back to top">
-        <span>${escapeHtml(config.title)}</span>
+        <span>${escapeHtml(project().title)}</span>
         <span class="brand-badge">Production diff</span>
       </div>
       <details class="popover compare-picker">
@@ -549,13 +547,14 @@ ${readAsset('report.js', '</script')}
 `;
 
 	// The server renders per request and leaves the file alone
+	const outFile = path.join(project().reportDir, 'index.html');
 	if (options.write !== false) {
-		fs.mkdirSync(REPORT_DIR, { recursive: true });
-		fs.writeFileSync(OUT_FILE, html);
+		fs.mkdirSync(project().reportDir, { recursive: true });
+		fs.writeFileSync(outFile, html);
 	}
 
 	return {
-		file: OUT_FILE,
+		file: outFile,
 		html,
 		base,
 		head,
